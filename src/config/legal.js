@@ -10,7 +10,7 @@ export const LEGAL = {
   /** Who runs this website, e.g. "Jane Doe" or "Acme Events Ltd." */
   operator: '',
   /** Contact for privacy or terms questions: an email address or a URL. */
-  contact: '',
+  contact: 'fabuljohnloyd27@gmail.com',
   /** Country or state whose law governs the Terms, e.g. "the Philippines". */
   governingLaw: '',
   /** When these texts last changed (shown on both pages). */
