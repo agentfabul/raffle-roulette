@@ -1,7 +1,8 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import Sidebar from './components/Sidebar.jsx'
+import MobileTabBar from './components/MobileTabBar.jsx'
 import Navbar from './components/Navbar.jsx'
 import ThemeDecorations from './components/ThemeDecorations.jsx'
 import StorageNotice from './components/StorageNotice.jsx'
@@ -25,13 +26,15 @@ const EventPreview = lazy(() => import('./pages/EventPreview.jsx'))
 
 function AdminLayout() {
   const [menu, setMenu] = useState(false)
+  const closeMenu = useCallback(() => setMenu(false), [])
   const location = useLocation()
   return (
     <div className="relative min-h-screen">
-      <Sidebar mobileOpen={menu} onClose={() => setMenu(false)} />
+      <Sidebar mobileOpen={menu} onClose={closeMenu} />
+      <MobileTabBar onMore={() => setMenu((m) => !m)} moreOpen={menu} />
       <div className="lg:pl-64 relative z-10">
         <Navbar onMenu={() => setMenu(true)} />
-        <main id="main" className="px-4 sm:px-6 lg:px-8 py-6 max-w-[1500px] mx-auto">
+        <main id="main" className="px-4 sm:px-6 lg:px-8 pt-6 rr-mobile-pad max-w-[1500px] mx-auto">
           <StorageNotice />
           <Suspense fallback={<Loader />}>
             <AnimatePresence mode="wait">

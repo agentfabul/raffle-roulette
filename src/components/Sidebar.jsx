@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { LayoutDashboard, CalendarDays, Users, Gift, Disc3, Trophy, History, Settings, Info, X, MapPin } from 'lucide-react'
@@ -80,6 +81,19 @@ function SidebarContent({ onNavigate }) {
 }
 
 export default function Sidebar({ mobileOpen, onClose }) {
+  // While the phone drawer is open: Esc closes it and the page behind does not scroll.
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [mobileOpen, onClose])
+
   return (
     <>
       <aside className="hidden lg:block fixed inset-y-0 left-0 w-64 border-r border-line bg-[color-mix(in_oklab,var(--rr-bg)_70%,transparent)] backdrop-blur-xl z-30 no-print">
@@ -90,17 +104,26 @@ export default function Sidebar({ mobileOpen, onClose }) {
           <motion.div className="lg:hidden fixed inset-0 z-[800]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-black/60" onClick={onClose} aria-hidden="true" />
             <motion.aside
-              className="absolute inset-y-0 left-0 w-72 bg-bg border-r border-line"
-              initial={{ x: -300 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
+              className="absolute inset-y-0 left-0 w-[min(18rem,85vw)] bg-bg border-r border-line shadow-2xl pb-safe touch-pan-y"
+              initial={{ x: '-100%' }}
               animate={{ x: 0 }}
-              exit={{ x: -300 }}
-              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              aria-label="Mobile navigation"
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 320 }}
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={{ left: 0.6, right: 0 }}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -70 || info.velocity.x < -400) onClose()
+              }}
             >
-              <button className="absolute top-4 right-3 rr-btn rr-btn-ghost rr-btn-icon" onClick={onClose} aria-label="Close menu">
+              <button className="absolute top-4 right-3 rr-btn rr-btn-ghost rr-btn-icon z-10" onClick={onClose} aria-label="Close menu">
                 <X size={18} />
               </button>
               <SidebarContent onNavigate={onClose} />
+              <div className="absolute right-1.5 top-1/2 -translate-y-1/2 h-12 w-1 rounded-full bg-line" aria-hidden="true" />
             </motion.aside>
           </motion.div>
         )}

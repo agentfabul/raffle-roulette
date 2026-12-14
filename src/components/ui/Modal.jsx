@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useDragControls } from 'framer-motion'
 import { X } from 'lucide-react'
 
 /** Accessible modal: Esc to close, focus moved inside, background click closes. */
 export default function Modal({ open, onClose, title, children, footer, size = 'md', labelledBy }) {
   const ref = useRef(null)
+  const drag = useDragControls()
   // Keep the latest onClose without re-running the focus effect: parents often pass
   // a new function each render, and re-running would yank focus back to the first field.
   const onCloseRef = useRef(onClose)
@@ -62,8 +63,24 @@ export default function Modal({ open, onClose, title, children, footer, size = '
             animate={{ y: 0, scale: 1, opacity: 1 }}
             exit={{ y: 30, scale: 0.97, opacity: 0 }}
             transition={{ type: 'spring', damping: 26, stiffness: 320 }}
+            drag="y"
+            dragListener={false}
+            dragControls={drag}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.8 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 110 || info.velocity.y > 600) onCloseRef.current?.()
+            }}
           >
-            <div className="flex items-center justify-between gap-4 px-6 pt-5 pb-3 border-b border-line">
+            {/* Phone bottom-sheet grab handle: drag down to dismiss. */}
+            <div
+              className="sm:hidden flex justify-center pt-2.5 pb-1 cursor-grab touch-none"
+              onPointerDown={(e) => drag.start(e)}
+              aria-hidden="true"
+            >
+              <span className="h-1.5 w-12 rounded-full bg-line" />
+            </div>
+            <div className="flex items-center justify-between gap-4 px-5 sm:px-6 pt-2 sm:pt-5 pb-3 border-b border-line touch-none sm:touch-auto" onPointerDown={(e) => window.matchMedia('(max-width: 639px)').matches && !e.target.closest('button') && drag.start(e)}>
               <h2 id={titleId} className="font-display text-xl font-semibold">
                 {title}
               </h2>
@@ -71,8 +88,8 @@ export default function Modal({ open, onClose, title, children, footer, size = '
                 <X size={18} />
               </button>
             </div>
-            <div className="overflow-y-auto px-6 py-5 grow">{children}</div>
-            {footer && <div className="flex flex-wrap justify-end gap-2 px-6 py-4 border-t border-line">{footer}</div>}
+            <div className="overflow-y-auto overscroll-contain px-5 sm:px-6 py-5 grow">{children}</div>
+            {footer && <div className="flex flex-wrap justify-end gap-2 px-5 sm:px-6 py-4 border-t border-line pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>}
           </motion.div>
         </motion.div>
       )}

@@ -59,6 +59,8 @@
   }
   body {
     margin: 0;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
     background: var(--rr-bg);
     color: var(--rr-text);
     font-family: var(--font-sans);
@@ -208,6 +210,39 @@
     padding: 0.5rem;
     border-radius: 9999px;
   }
+  /* Phones: comfortable 44px touch targets, no iOS zoom-on-focus (needs >= 16px). */
+  @media (pointer: coarse) {
+    .rr-btn-icon {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+    .rr-input {
+      font-size: 16px;
+    }
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* Room for the mobile tab bar under the page content. */
+  .rr-mobile-pad {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 1024px) {
+    .rr-mobile-pad {
+      padding-bottom: 1.5rem;
+    }
+  }
+  .rr-tabbar {
+    background: color-mix(in oklab, var(--rr-bg) 82%, transparent);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  }
+  .rr-no-scrollbar {
+    scrollbar-width: none;
+  }
+  .rr-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
   .rr-btn-xl {
     padding: 1.05rem 2.4rem;
     font-size: 1.15rem;
@@ -218,6 +253,8 @@
 
   .rr-input {
     width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
     border-radius: 0.85rem;
     border: 1px solid var(--rr-border);
     background: color-mix(in oklab, var(--rr-bg) 55%, transparent);

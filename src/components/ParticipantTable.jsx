@@ -1,4 +1,5 @@
 import { Pencil, Trash2, Trophy, AlertTriangle } from 'lucide-react'
+import { motion } from 'framer-motion'
 import Avatar from './ui/Avatar.jsx'
 import { fullName } from '../utils/participants.js'
 
@@ -6,7 +7,9 @@ import { fullName } from '../utils/participants.js'
 export default function ParticipantTable({ rows, selected, onToggle, onToggleAll, onEdit, onDelete, winnerIds, dupTickets, locked }) {
   const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.id))
   return (
-    <div className="overflow-x-auto max-h-[65vh]">
+    <>
+      <MobileList {...{ rows, selected, onToggle, onToggleAll, onEdit, onDelete, winnerIds, dupTickets, locked, allSelected }} />
+      <div className="hidden sm:block overflow-x-auto max-h-[65vh]">
       <table className="rr-table">
         <thead>
           <tr>
@@ -67,6 +70,52 @@ export default function ParticipantTable({ rows, selected, onToggle, onToggleAll
           })}
         </tbody>
       </table>
+      </div>
+    </>
+  )
+}
+
+/** Phone layout: one tappable card per person. Tap the card to select; big edit/delete targets. */
+function MobileList({ rows, selected, onToggle, onToggleAll, onEdit, onDelete, winnerIds, dupTickets, locked, allSelected }) {
+  return (
+    <div className="sm:hidden">
+      <label className="flex items-center gap-3 px-4 py-3 text-sm text-muted border-b border-line min-h-11">
+        <input type="checkbox" checked={allSelected} onChange={() => onToggleAll(!allSelected)} className="accent-[var(--rr-primary)] w-5 h-5" />
+        Select all on this page
+      </label>
+      <ul className="divide-y divide-line/60">
+        {rows.map((p) => {
+          const isSel = selected.has(p.id)
+          const dup = dupTickets.has(String(p.ticket).trim())
+          return (
+            <motion.li key={p.id} layout="position" whileTap={{ scale: 0.985 }} className={`flex items-center gap-3 pl-4 pr-2 py-2.5 transition-colors ${isSel ? 'bg-primary/10' : ''}`}>
+              <label className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer min-h-11">
+                <input type="checkbox" aria-label={`Select ${fullName(p)}`} checked={isSel} onChange={() => onToggle(p.id)} className="accent-[var(--rr-primary)] w-5 h-5 shrink-0" />
+                <Avatar person={p} size={40} />
+                <span className="min-w-0">
+                  <span className="font-medium truncate flex items-center gap-1.5">
+                    <span className="truncate">{fullName(p)}</span>
+                    {winnerIds.has(p.id) && <Trophy size={13} className="text-primary shrink-0" aria-label="Already won" />}
+                  </span>
+                  <span className="text-xs text-muted flex items-center gap-2 truncate">
+                    <span className={`font-mono ${dup ? 'text-amber-400' : 'text-fg/80'}`}>
+                      #{p.ticket}
+                      {dup && <AlertTriangle size={11} className="inline ml-0.5" aria-label="Duplicate ticket" />}
+                    </span>
+                    {p.category && <span className="truncate">· {p.category}</span>}
+                  </span>
+                </span>
+              </label>
+              <button className="rr-btn rr-btn-ghost rr-btn-icon" onClick={() => onEdit(p)} disabled={locked} aria-label={`Edit ${fullName(p)}`}>
+                <Pencil size={17} />
+              </button>
+              <button className="rr-btn rr-btn-ghost rr-btn-icon" onClick={() => onDelete(p)} disabled={locked} aria-label={`Delete ${fullName(p)}`}>
+                <Trash2 size={17} className="text-red-400" />
+              </button>
+            </motion.li>
+          )
+        })}
+      </ul>
     </div>
   )
 }
