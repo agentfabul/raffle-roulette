@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
+import { Analytics } from '@vercel/analytics/react'
 import Sidebar from './components/Sidebar.jsx'
 import MobileTabBar from './components/MobileTabBar.jsx'
 import Navbar from './components/Navbar.jsx'
@@ -82,6 +83,7 @@ export default function App() {
       ) : (
         <AdminLayout />
       )}
+      <Analytics />
     </>
   )
 }
