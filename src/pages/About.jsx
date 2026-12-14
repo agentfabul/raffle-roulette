@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Info, ShieldCheck, HardDrive, Dices, Keyboard, Rocket } from 'lucide-react'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import Logo from '../components/Logo.jsx'
@@ -35,7 +36,7 @@ export default function About() {
             <HardDrive size={18} className="text-primary" /> Your data stays local
           </h2>
           <p className="text-sm text-muted">
-            Events, participants, prizes, winners and settings are saved in LocalStorage; images and custom sounds in IndexedDB. Nothing is uploaded. Data is specific to this browser and device and can be lost if browser storage is cleared — export backups from Settings.
+            Events, participants, prizes, winners and settings are saved in LocalStorage; images and custom sounds in IndexedDB. Your raffle data is never uploaded; if you accept, the site only counts anonymous page visits (Vercel Web Analytics, no cookies). Data is specific to this browser and device and can be lost if browser storage is cleared — export backups from Settings.
           </p>
         </section>
         <section className="rr-card p-6">
@@ -66,7 +67,16 @@ export default function About() {
           ))}
         </dl>
       </section>
-      <p className="text-center text-xs text-muted">Version 1.0.0 · Built with React, Vite, Tailwind CSS, Framer Motion and Three.js</p>
+      <p className="text-center text-xs text-muted">
+        Version 1.0.0 · Built with React, Vite, Tailwind CSS, Framer Motion and Three.js ·{' '}
+        <Link to="/privacy" className="underline hover:text-fg">
+          Privacy Policy
+        </Link>{' '}
+        ·{' '}
+        <Link to="/terms" className="underline hover:text-fg">
+          Terms of Use
+        </Link>
+      </p>
     </div>
   )
 }

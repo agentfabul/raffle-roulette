@@ -14,6 +14,7 @@ import { printReport } from '../utils/print.js'
 import { slugify, stamp } from '../utils/download.js'
 import { confirmDialog, toastSuccess, Swal } from '../utils/notify.js'
 import { requirePin } from '../utils/admin.js'
+import { escapeHtml } from '../utils/escape.js'
 
 export default function Winners() {
   const store = useStore()
@@ -63,7 +64,7 @@ export default function Winners() {
     const prize = state.prizes.find((p) => p.id === w.prizeId) || null
     actions.deleteWinner(w.id, 'redrawn')
     actions.recordWinners(w.eventId, [{ participant: pick, name: fullName(pick), ticket: pick.ticket, prize, mode: 'redraw' }])
-    await Swal.fire({ icon: 'success', title: fullName(pick), html: `Ticket <b>#${pick.ticket}</b> wins <b>${w.prizeName || 'the redraw'}</b>`, confirmButtonText: 'Great!' })
+    await Swal.fire({ icon: 'success', title: fullName(pick), html: `Ticket <b>#${escapeHtml(pick.ticket)}</b> wins <b>${escapeHtml(w.prizeName || 'the redraw')}</b>`, confirmButtonText: 'Great!' })
   }
 
   const active = state.events.find((e) => e.id === state.activeEventId)

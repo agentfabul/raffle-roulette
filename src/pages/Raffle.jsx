@@ -15,6 +15,7 @@ import { confirmDialog, toastSuccess } from '../utils/notify.js'
 import { requirePin } from '../utils/admin.js'
 import { sound } from '../utils/sound.js'
 import { haptic } from '../components/MobileTabBar.jsx'
+import { escapeHtml } from '../utils/escape.js'
 
 export default function Raffle() {
   const store = useStore()
@@ -68,7 +69,7 @@ export default function Raffle() {
     if (state.settings.admin.protectReset && !(await requirePin(store, 'Resetting an event is protected.'))) return
     const ok = await confirmDialog({
       title: 'Reset this event’s drawing?',
-      html: `This deletes <b>${eventWinners.length} winner(s)</b> and all drawing history for “${event.name}”. Participants and prizes are kept and every prize becomes available again.`,
+      html: `This deletes <b>${eventWinners.length} winner(s)</b> and all drawing history for “${escapeHtml(event.name)}”. Participants and prizes are kept and every prize becomes available again.`,
       danger: true,
       confirmText: 'Reset event',
     })

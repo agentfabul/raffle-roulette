@@ -16,6 +16,7 @@ import { exportJSON } from '../utils/exportJSON.js'
 import { slugify, stamp } from '../utils/download.js'
 import { confirmDialog, toastSuccess, Swal } from '../utils/notify.js'
 import { requirePin } from '../utils/admin.js'
+import { escapeHtml } from '../utils/escape.js'
 
 const PAGE = 50
 const COLUMNS = [
@@ -120,7 +121,7 @@ export default function Participants() {
 
   async function clearAll() {
     if (!(await guardDelete('Clearing participants is protected.'))) return
-    if (!(await confirmDialog({ title: 'Clear all participants?', html: `This removes <b>all ${P.participants.length}</b> participants from “${event.name}”. Winner records are kept. This cannot be undone.`, danger: true, confirmText: 'Clear all' }))) return
+    if (!(await confirmDialog({ title: 'Clear all participants?', html: `This removes <b>all ${P.participants.length}</b> participants from “${escapeHtml(event.name)}”. Winner records are kept. This cannot be undone.`, danger: true, confirmText: 'Clear all' }))) return
     P.clearParticipants()
     toastSuccess('All participants cleared')
   }

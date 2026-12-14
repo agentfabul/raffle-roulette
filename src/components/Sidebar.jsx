@@ -75,6 +75,15 @@ function SidebarContent({ onNavigate }) {
             No active event — create one
           </NavLink>
         )}
+        <div className="flex justify-center gap-3 mt-3 text-[11px] text-muted">
+          <NavLink to="/privacy" onClick={onNavigate} className="hover:text-fg hover:underline">
+            Privacy
+          </NavLink>
+          <span aria-hidden="true">·</span>
+          <NavLink to="/terms" onClick={onNavigate} className="hover:text-fg hover:underline">
+            Terms
+          </NavLink>
+        </div>
       </div>
     </div>
   )

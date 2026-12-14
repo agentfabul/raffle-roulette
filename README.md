@@ -51,9 +51,21 @@ Winners are drawn with `crypto.getRandomValues` using rejection sampling (no mod
 - Data is **browser- and device-specific** and does not sync across devices. Clearing browser data deletes it, so export a backup from **Settings → Backup & restore** before an event.
 - Several tabs of the app on the same browser stay in sync (for example an admin tab plus a presentation window).
 - The admin PIN is a local convenience lock stored as a SHA-256 hash. It is **not** secure authentication.
+- Anonymous page-view statistics are collected with [Vercel Web Analytics](https://vercel.com/docs/analytics) (cookie-free: page path, country, device and browser). Raffle data is never sent. Event ids in `/preview/:id` URLs are replaced with `/preview/[event]` before sending, and query strings are dropped (`src/App.jsx`).
 - QR codes are generated offline. A hosted public registration link would need a backend and is a future feature.
 
+## Security & legal
+
+- **Consent:** a privacy banner asks before any analytics load (`src/components/ConsentBanner.jsx`, `src/utils/consent.js`). Both choices are equally easy; Global Privacy Control is respected; the choice can be changed in **Settings → Privacy & cookies**. No cookies are set.
+- **Terms of Use** (`/terms`) and **Privacy Policy** (`/privacy`). Fill in the operator name, contact and governing law in `src/config/legal.js`. The text is a plain-language starting point, not legal advice.
+- **Security headers** (`vercel.json`): Content-Security-Policy (`script-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`), HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy and Cross-Origin-Opener-Policy.
+- **Untrusted data:** names from imports or backups are escaped before going into dialogs or print windows (`src/utils/escape.js`, `src/utils/notify.js` sends titles as plain text). Backup restore accepts only image/audio media.
+- **Admin PIN:** after 5 wrong attempts, PIN entry is blocked for 60 seconds (`src/utils/admin.js`). It remains a convenience lock, not authentication.
+
 ## Deploying to Vercel
+
+> To see visitor statistics, open the project in Vercel → **Analytics** → **Enable**. Until it is enabled, the analytics script simply records nothing.
+
 
 The repo is ready for static hosting:
 

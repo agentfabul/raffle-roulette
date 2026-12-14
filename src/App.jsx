@@ -3,6 +3,9 @@ import { Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import Sidebar from './components/Sidebar.jsx'
 import MobileTabBar from './components/MobileTabBar.jsx'
+import { Analytics } from '@vercel/analytics/react'
+import ConsentBanner from './components/ConsentBanner.jsx'
+import { CONSENT_KEY, useConsent } from './utils/consent.js'
 import Navbar from './components/Navbar.jsx'
 import ThemeDecorations from './components/ThemeDecorations.jsx'
 import StorageNotice from './components/StorageNotice.jsx'
@@ -21,6 +24,8 @@ const History = lazy(() => import('./pages/History.jsx'))
 const Settings = lazy(() => import('./pages/Settings.jsx'))
 const About = lazy(() => import('./pages/About.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
+const Privacy = lazy(() => import('./pages/Privacy.jsx'))
+const Terms = lazy(() => import('./pages/Terms.jsx'))
 const PresentationMode = lazy(() => import('./components/PresentationMode.jsx'))
 const EventPreview = lazy(() => import('./pages/EventPreview.jsx'))
 
@@ -32,6 +37,7 @@ function AdminLayout() {
     <div className="relative min-h-screen">
       <Sidebar mobileOpen={menu} onClose={closeMenu} />
       <MobileTabBar onMore={() => setMenu((m) => !m)} moreOpen={menu} />
+      <ConsentBanner />
       <div className="lg:pl-64 relative z-10">
         <Navbar onMenu={() => setMenu(true)} />
         <main id="main" className="px-4 sm:px-6 lg:px-8 pt-6 rr-mobile-pad max-w-[1500px] mx-auto">
@@ -49,6 +55,8 @@ function AdminLayout() {
                   <Route path="/history" element={<History />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/about" element={<About />} />
+                  <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/terms" element={<Terms />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </motion.div>
@@ -60,7 +68,27 @@ function AdminLayout() {
   )
 }
 
+/**
+ * Anonymous, cookie-free page-view statistics (Vercel Web Analytics).
+ * Only the page path is reported: never raffle data. Event ids in preview
+ * URLs are replaced so they are not sent and previews group together.
+ */
+function stripIds(event) {
+  // Consent can be withdrawn after the script has loaded: then send nothing.
+  try {
+    if (JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null')?.analytics !== true) return null
+  } catch {
+    return null
+  }
+  const url = new URL(event.url)
+  url.pathname = url.pathname.replace(/^\/preview\/[^/]+/, '/preview/[event]')
+  url.search = ''
+  url.hash = ''
+  return { ...event, url: url.toString() }
+}
+
 export default function App() {
+  const consent = useConsent()
   const { theme } = useTheme()
   const { state } = useStore()
   const location = useLocation()
@@ -71,6 +99,7 @@ export default function App() {
         Skip to content
       </a>
       <AppEffects />
+      {consent.analytics && <Analytics beforeSend={stripIds} />}
       <ThemeDecorations theme={theme} effects={state.settings.effects} stage={fullScreenRoute} />
       {fullScreenRoute ? (
         <Suspense fallback={<Loader label="Preparing stage…" />}>

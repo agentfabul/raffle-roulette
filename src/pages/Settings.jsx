@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Settings as SettingsIcon, Sun, Moon, Volume2, Upload, Trash2, Play, ShieldCheck, KeyRound, DatabaseBackup, Download, AlertTriangle, Sparkles, HardDrive, Sliders, BookOpen, SlidersHorizontal } from 'lucide-react'
+import { Settings as SettingsIcon, Sun, Moon, Volume2, Upload, Trash2, Play, ShieldCheck, KeyRound, DatabaseBackup, Download, AlertTriangle, Sparkles, HardDrive, Sliders, BookOpen, SlidersHorizontal, Cookie, ScrollText } from 'lucide-react'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import Toggle from '../components/ui/Toggle.jsx'
 import RaffleSettingsPanel from '../components/RaffleSettingsPanel.jsx'
 import UserManual from '../components/UserManual.jsx'
+import { gpcEnabled, setConsent, useConsent } from '../utils/consent.js'
+import { formatDate } from '../utils/format.js'
 import { useStore } from '../store/StoreContext.jsx'
 import { SOUND_EFFECTS, sound } from '../utils/sound.js'
 import { validateFile, readAsDataURL, formatBytes } from '../utils/image.js'
@@ -23,6 +25,7 @@ const SECTIONS = [
   ['effects', 'Visual effects', Sparkles],
   ['sound', 'Sound effects', Volume2],
   ['admin', 'Admin controls', ShieldCheck],
+  ['privacy', 'Privacy & cookies', Cookie],
   ['backup', 'Backup & restore', DatabaseBackup],
 ]
 
@@ -46,6 +49,7 @@ export default function Settings() {
   const tab = params.get('tab') === 'manual' ? 'manual' : 'preferences'
   const setTab = (t) => setParams(t === 'manual' ? { tab: 'manual' } : {}, { replace: true })
   const s = state.settings
+  const consent = useConsent()
   const fileRef = useRef(null)
   const soundRefs = useRef({})
   const [usage, setUsage] = useState(null)
@@ -132,7 +136,7 @@ export default function Settings() {
       const next = data.state ?? data
       const ok = await confirmDialog({
         title: 'Restore this backup?',
-        html: `It contains <b>${next.events.length}</b> event(s) and <b>${next.participants.length}</b> participant(s). <br/>All current data in this browser will be <b>replaced</b>. Export a backup first if unsure.`,
+        html: `It contains <b>${Number(next.events.length)}</b> event(s) and <b>${Number(next.participants.length)}</b> participant(s). <br/>All current data in this browser will be <b>replaced</b>. Export a backup first if unsure.`,
         danger: true,
         confirmText: 'Replace & restore',
       })
@@ -140,7 +144,7 @@ export default function Settings() {
       await clearMedia()
       const media = data.media && typeof data.media === 'object' ? data.media : {}
       for (const [id, url] of Object.entries(media)) {
-        if (typeof url === 'string' && url.startsWith('data:')) await putMedia(id, url)
+        if (typeof id === 'string' && typeof url === 'string' && /^data:(image|audio)\//.test(url)) await putMedia(id, url)
       }
       actions.replaceAll(next)
       toastSuccess('Backup restored')
@@ -275,6 +279,32 @@ export default function Settings() {
             <Toggle label="Protect event / data reset" disabled={!s.admin.pinHash} checked={s.admin.protectReset} onChange={(v) => actions.updateSettings('admin', { protectReset: v })} />
             <Toggle label="Lock participant editing during a drawing" description="Unlocks automatically when the drawing finishes" checked={s.admin.lockDuringDraw} onChange={(v) => actions.updateSettings('admin', { lockDuringDraw: v })} />
             <p className="text-xs text-muted mt-2">After entering the PIN, protected actions stay unlocked for 5 minutes (or until you press Lock).</p>
+          </Card>
+
+          <Card id="privacy" title="Privacy & cookies" icon={Cookie} desc="This site sets no cookies. Your raffle data never leaves this browser.">
+            <div className="max-w-xl space-y-3">
+              <Toggle
+                label="Anonymous usage statistics"
+                description="Counts page visits, country and device type (Vercel Web Analytics, cookie-free). Never your raffle data."
+                checked={consent.analytics}
+                onChange={(v) => {
+                  setConsent(v)
+                  toastSuccess(v ? 'Thanks! Anonymous statistics are on' : 'Statistics are off')
+                }}
+              />
+              <p className="text-xs text-muted">
+                {consent.decided ? `Your choice was saved on ${formatDate(consent.decidedAt)}.` : 'You have not made a choice yet, so statistics are off.'}
+                {gpcEnabled() && ' Your browser sends a Global Privacy Control signal.'}
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Link to="/privacy" className="rr-btn rr-btn-sm">
+                  <ShieldCheck size={14} /> Privacy Policy
+                </Link>
+                <Link to="/terms" className="rr-btn rr-btn-sm">
+                  <ScrollText size={14} /> Terms of Use
+                </Link>
+              </div>
+            </div>
           </Card>
 
           <Card id="backup" title="Backup & restore" icon={DatabaseBackup}>

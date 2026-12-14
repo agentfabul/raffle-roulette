@@ -1,7 +1,26 @@
 import Swal from 'sweetalert2'
+import { escapeHtml } from './escape.js'
+
+/**
+ * SweetAlert2 renders `title` and select `inputOptions` as HTML. Our titles often
+ * contain user data (names from imports, event and prize names), so send titles as
+ * plain text and escape option labels. `html` bodies must escape their own values.
+ */
+function harden(opts) {
+  if (!opts || typeof opts !== 'object') return opts
+  const o = { ...opts }
+  if (typeof o.title === 'string' && o.titleText === undefined) {
+    o.titleText = o.title
+    delete o.title
+  }
+  if (o.inputOptions && typeof o.inputOptions === 'object' && !(o.inputOptions instanceof Map) && typeof o.inputOptions.then !== 'function') {
+    o.inputOptions = Object.fromEntries(Object.entries(o.inputOptions).map(([k, v]) => [k, typeof v === 'string' ? escapeHtml(v) : v]))
+  }
+  return o
+}
 
 /** SweetAlert2 wrappers styled to match the active theme (see .rr-swal in index.css). */
-const base = Swal.mixin({
+const rawBase = Swal.mixin({
   customClass: {
     popup: 'rr-swal',
     confirmButton: 'rr-btn rr-btn-primary',
@@ -13,7 +32,7 @@ const base = Swal.mixin({
   reverseButtons: true,
 })
 
-const toast = Swal.mixin({
+const rawToast = Swal.mixin({
   toast: true,
   position: 'top-end',
   showConfirmButton: false,
@@ -21,6 +40,9 @@ const toast = Swal.mixin({
   timerProgressBar: true,
   customClass: { popup: 'rr-swal rr-toast' },
 })
+
+const base = { fire: (opts) => rawBase.fire(harden(opts)) }
+const toast = { fire: (opts) => rawToast.fire(harden(opts)) }
 
 export const toastSuccess = (title) => toast.fire({ icon: 'success', title })
 export const toastError = (title) => toast.fire({ icon: 'error', title, timer: 4500 })
