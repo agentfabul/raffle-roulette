@@ -6,11 +6,17 @@ import { X } from 'lucide-react'
 /** Accessible modal: Esc to close, focus moved inside, background click closes. */
 export default function Modal({ open, onClose, title, children, footer, size = 'md', labelledBy }) {
   const ref = useRef(null)
+  // Keep the latest onClose without re-running the focus effect: parents often pass
+  // a new function each render, and re-running would yank focus back to the first field.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
   useEffect(() => {
     if (!open) return
     const prev = document.activeElement
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose?.()
+      if (e.key === 'Escape') onCloseRef.current?.()
       if (e.key === 'Tab' && ref.current) {
         const f = ref.current.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')
         if (!f.length) return
@@ -32,7 +38,7 @@ export default function Modal({ open, onClose, title, children, footer, size = '
       clearTimeout(t)
       prev?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   const widths = { sm: 'max-w-md', md: 'max-w-2xl', lg: 'max-w-4xl', xl: 'max-w-6xl' }
   const titleId = labelledBy || 'rr-modal-title'
