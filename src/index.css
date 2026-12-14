@@ -471,6 +471,30 @@
   .no-print {
     display: none !important;
   }
+  /* Printing the user manual: only the manual, dark text on white. */
+  body.rr-print-manual {
+    background: #fff !important;
+  }
+  body.rr-print-manual * {
+    visibility: hidden;
+  }
+  body.rr-print-manual #user-manual,
+  body.rr-print-manual #user-manual * {
+    visibility: visible;
+    color: #111 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-color: #ccc !important;
+    -webkit-text-fill-color: #111 !important;
+  }
+  body.rr-print-manual #user-manual {
+    position: absolute;
+    inset: 0 0 auto 0;
+    width: 100%;
+  }
+  body.rr-print-manual #user-manual section {
+    break-inside: avoid;
+  }
 }
 
 /* Decoration animations */

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import { Settings as SettingsIcon, Sun, Moon, Volume2, Upload, Trash2, Play, ShieldCheck, KeyRound, DatabaseBackup, Download, AlertTriangle, Sparkles, HardDrive, Sliders } from 'lucide-react'
+import { useLocation, useSearchParams } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { Settings as SettingsIcon, Sun, Moon, Volume2, Upload, Trash2, Play, ShieldCheck, KeyRound, DatabaseBackup, Download, AlertTriangle, Sparkles, HardDrive, Sliders, BookOpen, SlidersHorizontal } from 'lucide-react'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import Toggle from '../components/ui/Toggle.jsx'
 import RaffleSettingsPanel from '../components/RaffleSettingsPanel.jsx'
+import UserManual from '../components/UserManual.jsx'
 import { useStore } from '../store/StoreContext.jsx'
 import { SOUND_EFFECTS, sound } from '../utils/sound.js'
 import { validateFile, readAsDataURL, formatBytes } from '../utils/image.js'
@@ -40,6 +42,9 @@ export default function Settings() {
   const store = useStore()
   const { state, actions } = store
   const location = useLocation()
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'manual' ? 'manual' : 'preferences'
+  const setTab = (t) => setParams(t === 'manual' ? { tab: 'manual' } : {}, { replace: true })
   const s = state.settings
   const fileRef = useRef(null)
   const soundRefs = useRef({})
@@ -163,14 +168,42 @@ export default function Settings() {
   const dark = s.ui.mode === 'dark'
   return (
     <div>
-      <PageHeader title="Settings" subtitle="Appearance, raffle defaults, effects, sounds, admin and backups." icon={SettingsIcon} />
-      <div className="grid lg:grid-cols-[220px_1fr] gap-6 items-start">
+      <PageHeader title="Settings" subtitle="Appearance, raffle defaults, effects, sounds, admin, backups and the user manual." icon={SettingsIcon} />
+      <div role="tablist" aria-label="Settings views" className="inline-flex p-1 mb-6 rounded-full border border-line bg-surface no-print">
+        {[
+          ['preferences', 'Preferences', SlidersHorizontal],
+          ['manual', 'User Manual', BookOpen],
+        ].map(([id, label, Icon]) => (
+          <button
+            key={id}
+            role="tab"
+            id={`settings-tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls={`settings-panel-${id}`}
+            onClick={() => setTab(id)}
+            className={`relative flex items-center gap-2 rounded-full px-4 sm:px-5 py-2 text-sm font-semibold transition-colors min-h-10 ${tab === id ? 'text-on-primary' : 'text-muted hover:text-fg'}`}
+          >
+            {tab === id && <motion.span layoutId="settings-tab" className="absolute inset-0 rounded-full bg-gradient-to-r from-primary to-secondary" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+            <Icon size={15} className="relative" />
+            <span className="relative">{label}</span>
+          </button>
+        ))}
+      </div>
+      {tab === 'manual' ? (
+        <div role="tabpanel" id="settings-panel-manual" aria-labelledby="settings-tab-manual" className="max-w-4xl">
+          <UserManual />
+        </div>
+      ) : (
+      <div role="tabpanel" id="settings-panel-preferences" aria-labelledby="settings-tab-preferences" className="grid lg:grid-cols-[220px_1fr] gap-6 items-start">
         <nav className="rr-card p-3 lg:sticky lg:top-20 hidden lg:block" aria-label="Settings sections">
           {SECTIONS.map(([id, label, Icon]) => (
             <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }) }} className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-muted hover:text-fg hover:bg-surface-2">
               <Icon size={15} /> {label}
             </a>
           ))}
+          <button onClick={() => { setTab('manual'); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="w-full flex items-center gap-2 px-3 py-2 mt-1 rounded-xl text-sm text-primary hover:bg-surface-2 border-t border-line/60 pt-3">
+            <BookOpen size={15} /> User manual
+          </button>
         </nav>
         <div className="space-y-6">
           <Card id="appearance" title="Appearance" icon={Sun} desc="Colours follow the active event’s theme; choose light or dark surfaces.">
@@ -275,6 +308,7 @@ export default function Settings() {
           </Card>
         </div>
       </div>
+      )}
     </div>
   )
 }
